@@ -1,0 +1,333 @@
+{
+  "_comment": "Pre-registered on 2026-11-11 (hackathon day 1). Thresholds are fixed here BEFORE future snapshots arrive, so every re-run is an out-of-sample test. Change a threshold only in a visible commit. Metric keys are the flat keys in out/analysis.json -> metrics.",
+  "claims": [
+    {
+      "id": "C1",
+      "title": "NEAR's value capture has moved from gas to Intents",
+      "stance": "bull",
+      "hypothesis": "Fees paid through NEAR Intents (cross-chain swaps settled on NEAR) already dwarf NEAR L1 gas fees, so the asset should be analysed as the settlement layer for chain-abstracted flow, not as a gas token.",
+      "support": [
+        {
+          "metric": "intents.intents_fees_365d",
+          "op": ">",
+          "ref": "intents.gas_fees_usd_365d_defillama",
+          "times": 5,
+          "label": "Intents fees (1y) > 5x L1 gas fees (1y)"
+        },
+        {
+          "metric": "intents.intents_volume_365d",
+          "op": ">",
+          "value": 10000000000,
+          "label": "Intents volume (1y) > $10B"
+        }
+      ],
+      "kill": [
+        {
+          "metric": "intents.intents_volume_90d_change",
+          "op": "<",
+          "value": -0.5,
+          "label": "Intents volume falls >50% quarter over quarter"
+        },
+        {
+          "metric": "intents.intents_fees_365d",
+          "op": "<",
+          "ref": "intents.gas_fees_usd_365d_defillama",
+          "label": "Intents fees drop below L1 gas fees"
+        }
+      ],
+      "risks": [
+        "Volume is concentrated in a few integrators/frontends; one partner leaving could cut it sharply.",
+        "Fees are a take-rate on swaps: competing solvers/bridges can compress it.",
+        "DefiLlama's adapter is the only free volume source (the official Explorer API needs a partner key)."
+      ],
+      "charts": [
+        "intents_volume"
+      ]
+    },
+    {
+      "id": "C2",
+      "title": "Monetary policy is tighter than most write-ups say, and the chain proves it",
+      "stance": "bull",
+      "hypothesis": "Live protocol config shows 2.5% max inflation and 100% of gas burned (not the 5% / 70% still quoted in many dashboards), and realised supply growth matches the config.",
+      "support": [
+        {
+          "metric": "monetary.max_inflation_rate",
+          "op": "<=",
+          "value": 0.025,
+          "label": "Protocol max inflation <= 2.5%"
+        },
+        {
+          "metric": "monetary.burn_share",
+          "op": ">=",
+          "value": 0.999,
+          "label": "100% of gas is burned (burnt_gas_reward = 0)"
+        },
+        {
+          "metric": "monetary.gross_issuance_90d_annualised",
+          "op": "<=",
+          "value": 0.03,
+          "label": "Realised gross issuance (90d, annualised) <= 3%"
+        }
+      ],
+      "kill": [
+        {
+          "metric": "monetary.net_supply_growth_30d_annualised",
+          "op": ">",
+          "value": 0.04,
+          "label": "Realised net supply growth > 4%/yr"
+        }
+      ],
+      "risks": [
+        "Inflation and burn are governance parameters; a future protocol upgrade can change them again.",
+        "Lower issuance lowers staking yield, which can push stake to other uses and weaken security."
+      ],
+      "charts": [
+        "net_supply_growth"
+      ]
+    },
+    {
+      "id": "C3",
+      "title": "Holders are still being diluted: burns + buybacks cover a small part of issuance",
+      "stance": "bear",
+      "hypothesis": "The USD value of NEAR burned plus NEAR bought back with Intents revenue is well below the USD value of new staking issuance.",
+      "support": [
+        {
+          "metric": "accrual.coverage_90d",
+          "op": "<",
+          "value": 0.25,
+          "label": "(Burn + buyback) / issuance < 25% over 90d"
+        }
+      ],
+      "kill": [
+        {
+          "metric": "accrual.coverage_90d",
+          "op": ">=",
+          "value": 1.0,
+          "label": "Burn + buyback >= issuance over 90d (net-deflationary in value terms)"
+        }
+      ],
+      "risks": [
+        "This is the core bear case: without a much larger fee base, the token's cash-flow story rests on staking demand, not scarcity."
+      ],
+      "charts": [
+        "accrual_monthly"
+      ]
+    },
+    {
+      "id": "C4",
+      "title": "On-chain usage is growing year over year",
+      "stance": "bull",
+      "hypothesis": "Daily active accounts and transactions (90-day averages) are higher than a year ago.",
+      "support": [
+        {
+          "metric": "usage.active_accounts.yoy_90d",
+          "op": ">",
+          "value": 0,
+          "label": "90d avg daily active accounts up YoY"
+        },
+        {
+          "metric": "usage.txns.yoy_90d",
+          "op": ">",
+          "value": 0,
+          "label": "90d avg daily transactions up YoY"
+        }
+      ],
+      "kill": [
+        {
+          "metric": "usage.active_accounts.yoy_90d",
+          "op": "<",
+          "value": -0.3,
+          "label": "90d avg daily active accounts down >30% YoY"
+        }
+      ],
+      "risks": [
+        "Account and transaction counts include bots and app-driven onboarding (e.g. Telegram games); they measure activity, not economic value.",
+        "NearBlocks counts are the only free daily source; BigQuery would allow deduplication but costs money."
+      ],
+      "charts": [
+        "active_accounts",
+        "txns",
+        "new_accounts"
+      ]
+    },
+    {
+      "id": "C5",
+      "title": "Expensive on gas alone, peer-range once Intents fees are counted",
+      "stance": "neutral",
+      "hypothesis": "Market cap / trailing-year fees is far above peer L1s on gas fees alone, but within 1.5x the peer median once Intents fees are added.",
+      "support": [
+        {
+          "metric": "valuation.pf_near_gas_only",
+          "op": ">",
+          "ref": "valuation.peer_median_pf",
+          "label": "NEAR gas-only P/F above peer median"
+        },
+        {
+          "metric": "valuation.pf_near_gas_plus_intents_fees",
+          "op": "<=",
+          "ref": "valuation.peer_median_pf",
+          "times": 1.5,
+          "label": "NEAR P/F incl. Intents fees <= 1.5x peer median"
+        }
+      ],
+      "kill": [
+        {
+          "metric": "valuation.pf_near_gas_plus_intents_fees",
+          "op": ">",
+          "ref": "valuation.peer_median_pf",
+          "times": 2,
+          "label": "Even with Intents fees, P/F > 2x peer median"
+        }
+      ],
+      "risks": [
+        "Intents fees are gross: most go to frontends/solvers, not to NEAR holders (see C3 for what holders capture).",
+        "P/F on chains is a rough lens; peers' fees include MEV/priority fees with very different durability."
+      ],
+      "charts": [
+        "pf"
+      ]
+    },
+    {
+      "id": "C6",
+      "title": "Intents volume leads network usage better than price does",
+      "stance": "neutral",
+      "hypothesis": "Week-over-week changes in Intents volume correlate with LATER changes in active accounts more strongly than price changes do (the hypothesis from the track prompt).",
+      "support": [
+        {
+          "metric": "leadlag.intents_best_abs_r",
+          "op": ">",
+          "ref": "leadlag.price_best_abs_r",
+          "label": "Best lagged |r| for Intents > for price"
+        },
+        {
+          "metric": "leadlag.intents_best_abs_r",
+          "op": ">",
+          "ref": "leadlag.sig_threshold",
+          "label": "Intents lagged |r| above the 2/sqrt(n) noise band"
+        }
+      ],
+      "kill": [
+        {
+          "metric": "leadlag.intents_best_abs_r",
+          "op": "<",
+          "ref": "leadlag.sig_threshold",
+          "times": 0.5,
+          "label": "Intents lagged |r| below half the noise band"
+        }
+      ],
+      "risks": [
+        "Under two years of weekly data; correlations this short are fragile and can flip.",
+        "Lead-lag correlation is not causation, and testing lags 1-8 inflates the chance of a spurious hit."
+      ],
+      "charts": [
+        "leadlag",
+        "price"
+      ]
+    },
+    {
+      "id": "C7",
+      "title": "Builders keep shipping, and AI is a real share of the work",
+      "stance": "bull",
+      "hypothesis": "Commit activity across core NEAR + NEAR AI repos is not collapsing, and NEAR AI repos account for a material share of it.",
+      "support": [
+        {
+          "metric": "dev.change_26w",
+          "op": ">",
+          "value": -0.2,
+          "label": "Commits in last 26w within -20% of prior 26w"
+        },
+        {
+          "metric": "dev.nearai_share_52w",
+          "op": ">",
+          "value": 0.2,
+          "label": "NEAR AI repos > 20% of tracked commits (52w)"
+        }
+      ],
+      "kill": [
+        {
+          "metric": "dev.change_26w",
+          "op": "<",
+          "value": -0.5,
+          "label": "Commits down >50% half over half"
+        }
+      ],
+      "risks": [
+        "Commit counts are a weak proxy for value; a handful of repos is not the whole ecosystem (Electric Capital's report covers far more).",
+        "Unauthenticated GitHub API: 60 requests/hour, so only key repos are tracked, and /stats/participation counts default-branch commits only (work on other branches is invisible)."
+      ],
+      "charts": [
+        "commits"
+      ]
+    },
+    {
+      "id": "C8",
+      "title": "The security budget is broadly distributed",
+      "stance": "bull",
+      "hypothesis": "Many independent validators are needed to halt the chain, and a large share of supply is staked.",
+      "support": [
+        {
+          "metric": "security.nakamoto_1_3",
+          "op": ">=",
+          "value": 5,
+          "label": "Nakamoto coefficient (1/3 stake) >= 5"
+        },
+        {
+          "metric": "security.staking_ratio",
+          "op": ">=",
+          "value": 0.3,
+          "label": "Staked / total supply >= 30%"
+        }
+      ],
+      "kill": [
+        {
+          "metric": "security.nakamoto_1_3",
+          "op": "<=",
+          "value": 3,
+          "label": "3 or fewer validators control 1/3 of stake"
+        }
+      ],
+      "risks": [
+        "Pools are counted as validators; one operator can run several pools.",
+        "Halving inflation halved the staking yield; watch the staking ratio across future snapshots."
+      ],
+      "charts": [
+        "stake"
+      ]
+    },
+    {
+      "id": "C9",
+      "title": "Liquidity on NEAR is deepening",
+      "stance": "bull",
+      "hypothesis": "Stablecoin supply and DeFi TVL on NEAR are higher than a year ago.",
+      "support": [
+        {
+          "metric": "defi.stablecoins_yoy",
+          "op": ">",
+          "value": 0,
+          "label": "Stablecoin supply on NEAR up YoY"
+        },
+        {
+          "metric": "defi.tvl_yoy",
+          "op": ">",
+          "value": 0,
+          "label": "DeFi TVL on NEAR up YoY"
+        }
+      ],
+      "kill": [
+        {
+          "metric": "defi.stablecoins_yoy",
+          "op": "<",
+          "value": -0.5,
+          "label": "Stablecoin supply down >50% YoY"
+        }
+      ],
+      "risks": [
+        "TVL is priced in USD and moves with the NEAR price; stablecoin supply is the cleaner signal."
+      ],
+      "charts": [
+        "stablecoins",
+        "tvl"
+      ]
+    }
+  ]
+}

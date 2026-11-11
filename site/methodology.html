@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thesis Methodology</title>
+<link rel="stylesheet" href="style.css">
+<script>
+  try { const t = localStorage.getItem("nt-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html">NEAR on the Evidence</a>
+    <nav class="links"><a href="index.html">Dashboard</a><a href="THESIS.md">THESIS.md</a></nav>
+    <button class="theme" id="theme" type="button">Theme</button>
+  </div>
+</header>
+<main class="wrap prose">
+  <div class="hero"><h1>Methodology</h1>
+    <p class="lede">How each number is produced, so anyone can check it or re-run it. All code is in <code>nearthesis/</code>; nothing on the dashboard is typed by hand.</p></div>
+
+  <h2>Pipeline</h2>
+  <ol>
+    <li><b>fetch</b> (<code>nearthesis/sources.py</code>, <code>snapshot.py</code>): calls only public, key-less endpoints and writes
+      <code>data/snapshot-&lt;UTC date&gt;/&lt;source&gt;.json</code>. Each file is <code>{"meta": {url, provider, fetched_at, note}, "data": ...}</code>.
+      <code>manifest.json</code> lists every source and whether it succeeded. A failing source is recorded, not fatal.</li>
+    <li><b>analyze</b> (<code>analyze.py</code>, <code>claims.py</code>, <code>scenario.py</code>, <code>narrative.py</code>): reads only the snapshot,
+      computes metrics, evaluates the pre-registered claims, runs the scenarios and writes <code>out/analysis.json</code> and <code>THESIS.md</code>.</li>
+    <li><b>build</b> (<code>build.py</code>): copies this static site to <code>docs/</code> and embeds the analysis as <code>data.js</code>,
+      so the dashboard opens from disk with no server and no network (Chart.js is vendored).</li>
+  </ol>
+
+  <h2>Definitions</h2>
+  <ul>
+    <li><b>Usage</b>: NearBlocks <code>/v1/charts</code> daily rows. "YoY (90d)" = mean of the last 90 days vs the same 90-day window 365 days earlier.
+      "Trend" = OLS slope of ln(value) over the last 365 days, annualised. Charts show weekly means of the daily values.</li>
+    <li><b>Protocol parameters</b>: <code>EXPERIMENTAL_protocol_config</code> on mainnet RPC. <code>max_inflation_rate</code> is the yearly issuance cap;
+      <code>burnt_gas_reward</code> is the share of burnt gas paid to the called contract (so burned share = 1 − it);
+      <code>protocol_reward_rate</code> is the treasury's cut of issuance.</li>
+    <li><b>Parameter history</b>: the archival RPC is sampled at 25 heights from genesis to tip; whenever a parameter differs between two samples,
+      the interval is bisected until it is shorter than one epoch (43,200 blocks). The first block with the new value, its protocol version and timestamp are recorded.</li>
+    <li><b>Burn</b> per day = NearBlocks <code>gas_fee</code> (yoctoNEAR → NEAR) × burned share in force that day (switched at the change block found above).</li>
+    <li><b>Gross issuance</b> over a window = change in total supply + NEAR burned in the window. Annualised by × 365 / days.</li>
+    <li><b>Coverage</b> = (USD value of NEAR burned + USD of Intents-funded buybacks) / USD value of NEAR issued, summed daily with that day's price.
+      Buybacks are DefiLlama's <code>dailyHoldersRevenue</code> for <code>near-intents</code> (NEAR bought back since 2026-02-23).</li>
+    <li><b>P/F</b> = CoinGecko market cap / DefiLlama trailing-365-day chain fees. NEAR is also shown with Intents fees (gross) added, and in THESIS.md with only NEAR's captured Intents revenue.</li>
+    <li><b>Lead-lag</b>: weekly totals (Intents volume) or weekly means (price, active accounts, transactions) since Intents volume first exceeded $1M/day;
+      log week-over-week changes; Pearson r between the leader at week t and the target at t+lag for lags 0–8. Noise band = 2/√n.</li>
+    <li><b>Security</b>: current validator set from the <code>validators</code> RPC. Nakamoto coefficient = fewest validators whose stake exceeds 1/3 of the total.
+      Staking-yield upper bound = max inflation × (1 − treasury cut) × total supply / staked supply, before pool fees and uptime.</li>
+    <li><b>Developer activity</b>: GitHub <code>/stats/participation</code> (52 weekly commit counts) for a fixed list of core NEAR and NEAR AI repos,
+      plus org-level counts of public, non-fork, non-archived repos pushed in the last 30/90 days.</li>
+  </ul>
+
+  <h2>Claims and kill criteria</h2>
+  <p><code>config/claims.json</code> defines each claim as support tests and kill tests on metric keys. A claim is SUPPORTED if every support test holds,
+    FALSIFIED if any kill test holds (kill wins), MIXED if only some support tests hold, NOT SUPPORTED if none do. Thresholds were set on 2026-11-11;
+    later snapshots test them out of sample. Changing a threshold should be a visible commit.</p>
+
+  <h2>Scenario model</h2>
+  <p>Per year: issued = supply × issuance rate; burned = gas fees × burned share ÷ price; bought back = Intents volume × buyback rate ÷ price;
+    coverage = (burned + bought back) ÷ issued. Gas fees, Intents volume and price compound at their growth rates. Buybacks are treated as removed float
+    (they are not burned, so total supply only falls by the burn). The same function exists in Python (<code>scenario.py</code>) and JavaScript
+    (<code>site/model.js</code>); a test checks they agree.</p>
+
+  <h2>Reproduce</h2>
+  <ol>
+    <li><code>python3 -m nearthesis analyze &amp;&amp; python3 -m nearthesis build</code> rebuilds everything from the committed snapshot (offline).</li>
+    <li><code>python3 -m nearthesis fetch</code> pulls a fresh snapshot (about 3 minutes, mostly GitHub stats); then analyze + build again.</li>
+    <li><code>python3 -m nearthesis scenario --set intents_volume_growth=0.6</code> re-runs the model with your assumptions.</li>
+  </ol>
+
+  <h2>Known limitations</h2>
+  <ul>
+    <li>Activity counts cannot separate bots from people. The NEAR BigQuery dataset would allow finer cuts but needs a billed Google Cloud project.</li>
+    <li>Intents numbers come from DefiLlama's adapter; the official Intents Explorer API needs a partner JWT.</li>
+    <li>Chain "fees" are defined differently per chain on DefiLlama; P/F is a rough lens, not a valuation.</li>
+    <li>Correlations use under two years of weekly data and several lags; treat them as weak evidence either way.</li>
+  </ul>
+</main>
+<footer><div class="wrap">Not investment advice. Built during NEAR HACKATHON, Nov 2026.</div></footer>
+<script>
+  document.getElementById("theme").addEventListener("click", () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const t = cur === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("nt-theme", t); } catch (e) {}
+  });
+</script>
+</body>
+</html>

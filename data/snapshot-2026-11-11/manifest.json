@@ -1,0 +1,178 @@
+{
+ "files": {
+  "rpc_status": {
+   "source": "rpc_status",
+   "provider": "NEAR RPC",
+   "url": "https://rpc.mainnet.near.org (status)",
+   "fetched_at": "2026-11-11T00:28:03Z",
+   "note": "",
+   "status": "ok"
+  },
+  "rpc_protocol_config": {
+   "source": "rpc_protocol_config",
+   "provider": "NEAR RPC",
+   "url": "https://rpc.mainnet.near.org (EXPERIMENTAL_protocol_config)",
+   "fetched_at": "2026-11-11T00:28:06Z",
+   "note": "Live economic parameters: inflation, fee burn, epoch length.",
+   "status": "ok"
+  },
+  "rpc_block": {
+   "source": "rpc_block",
+   "provider": "NEAR RPC",
+   "url": "https://rpc.mainnet.near.org (block, finality=final)",
+   "fetched_at": "2026-11-11T00:28:10Z",
+   "note": "Header only: total_supply, gas_price, height, timestamp.",
+   "status": "ok"
+  },
+  "rpc_validators": {
+   "source": "rpc_validators",
+   "provider": "NEAR RPC",
+   "url": "https://rpc.mainnet.near.org (validators)",
+   "fetched_at": "2026-11-11T00:28:14Z",
+   "note": "Current validator set with stake; per-validator fields trimmed.",
+   "status": "ok"
+  },
+  "rpc_param_history": {
+   "source": "rpc_param_history",
+   "provider": "NEAR archival RPC",
+   "url": "https://archival-rpc.mainnet.fastnear.com (EXPERIMENTAL_protocol_config by block_id)",
+   "fetched_at": "2026-11-11T00:28:32Z",
+   "note": "25 samples across history + bisection of every change to one epoch.",
+   "status": "ok"
+  },
+  "nearblocks_charts": {
+   "source": "nearblocks_charts",
+   "provider": "NearBlocks",
+   "url": "https://api.nearblocks.io/v1/charts",
+   "fetched_at": "2026-11-11T00:28:33Z",
+   "note": "Daily since genesis: txns, active/new accounts, gas fee, supply, price.",
+   "status": "ok"
+  },
+  "llama_chain_tvl": {
+   "source": "llama_chain_tvl",
+   "provider": "DefiLlama",
+   "url": "https://api.llama.fi/v2/historicalChainTvl/Near",
+   "fetched_at": "2026-11-11T00:28:33Z",
+   "note": "",
+   "status": "ok"
+  },
+  "llama_fees_near": {
+   "source": "llama_fees_near",
+   "provider": "DefiLlama",
+   "url": "https://api.llama.fi/summary/fees/near?dataType=dailyFees",
+   "fetched_at": "2026-11-11T00:28:34Z",
+   "note": "",
+   "status": "ok"
+  },
+  "llama_dex_volume_near": {
+   "source": "llama_dex_volume_near",
+   "provider": "DefiLlama",
+   "url": "https://api.llama.fi/overview/dexs/near",
+   "fetched_at": "2026-11-11T00:28:36Z",
+   "note": "",
+   "status": "ok"
+  },
+  "llama_intents_volume": {
+   "source": "llama_intents_volume",
+   "provider": "DefiLlama",
+   "url": "https://api.llama.fi/summary/dexs/near-intents",
+   "fetched_at": "2026-11-11T00:28:36Z",
+   "note": "",
+   "status": "ok"
+  },
+  "llama_intents_fees": {
+   "source": "llama_intents_fees",
+   "provider": "DefiLlama",
+   "url": "https://api.llama.fi/summary/fees/near-intents?dataType=dailyFees",
+   "fetched_at": "2026-11-11T00:28:37Z",
+   "note": "",
+   "status": "ok"
+  },
+  "llama_intents_revenue": {
+   "source": "llama_intents_revenue",
+   "provider": "DefiLlama",
+   "url": "https://api.llama.fi/summary/fees/near-intents?dataType=dailyRevenue",
+   "fetched_at": "2026-11-11T00:28:38Z",
+   "note": "",
+   "status": "ok"
+  },
+  "llama_intents_holders_revenue": {
+   "source": "llama_intents_holders_revenue",
+   "provider": "DefiLlama",
+   "url": "https://api.llama.fi/summary/fees/near-intents?dataType=dailyHoldersRevenue",
+   "fetched_at": "2026-11-11T00:28:40Z",
+   "note": "",
+   "status": "ok"
+  },
+  "llama_stablecoins_near": {
+   "source": "llama_stablecoins_near",
+   "provider": "DefiLlama",
+   "url": "https://stablecoins.llama.fi/stablecoincharts/Near",
+   "fetched_at": "2026-11-11T00:28:40Z",
+   "note": "Kept date + total circulating USD only.",
+   "status": "ok"
+  },
+  "llama_peer_fees": {
+   "source": "llama_peer_fees",
+   "provider": "DefiLlama",
+   "url": "https://api.llama.fi/summary/fees/<chain>?dataType=dailyFees",
+   "fetched_at": "2026-11-11T00:28:49Z",
+   "note": "Totals only, one entry per peer chain.",
+   "status": "ok"
+  },
+  "gecko_peers": {
+   "source": "gecko_peers",
+   "provider": "CoinGecko",
+   "url": "https://api.coingecko.com/api/v3/simple/price (market caps)",
+   "fetched_at": "2026-11-11T00:28:49Z",
+   "note": "",
+   "status": "ok"
+  },
+  "gecko_near": {
+   "source": "gecko_near",
+   "provider": "CoinGecko",
+   "url": "https://api.coingecko.com/api/v3/coins/near",
+   "fetched_at": "2026-11-11T00:28:55Z",
+   "note": "market_data USD fields only.",
+   "status": "ok"
+  },
+  "gecko_near_chart": {
+   "source": "gecko_near_chart",
+   "provider": "CoinGecko",
+   "url": "https://api.coingecko.com/api/v3/coins/near/market_chart?days=365",
+   "fetched_at": "2026-11-11T00:29:01Z",
+   "note": "",
+   "status": "ok"
+  },
+  "github_orgs": {
+   "source": "github_orgs",
+   "provider": "GitHub",
+   "url": "https://api.github.com/orgs/{near,nearai}/repos",
+   "fetched_at": "2026-11-11T00:29:12Z",
+   "note": "Public repos, metadata fields only.",
+   "status": "ok"
+  },
+  "github_participation": {
+   "source": "github_participation",
+   "provider": "GitHub",
+   "url": "https://api.github.com/repos/<repo>/stats/participation",
+   "fetched_at": "2026-11-11T00:31:26Z",
+   "note": "52 weeks of commit counts per key repo.",
+   "status": "ok"
+  }
+ },
+ "snapshot": "snapshot-2026-11-11",
+ "updated_at": "2026-11-11T00:31:26Z",
+ "not_used": [
+  {
+   "name": "NEAR BigQuery public dataset",
+   "url": "https://docs.near.org/data-infrastructure/big-query",
+   "why": "Needs a Google Cloud project with billing; this pipeline must run with no keys and no payments. NearBlocks /v1/charts provides the same daily aggregates."
+  },
+  {
+   "name": "NEAR Intents Explorer API",
+   "url": "https://docs.near-intents.org/integration/distribution-channels/1click-api/explorer/introduction",
+   "why": "Requires a partner JWT. DefiLlama's near-intents adapter (volume, fees, revenue) is used instead."
+  }
+ ]
+}

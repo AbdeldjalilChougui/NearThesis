@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEAR on the Evidence</title>
+<meta name="description" content="A re-runnable, evidence-first long-term investment thesis for NEAR: pre-registered claims, kill criteria, on-chain data and a scenario model.">
+<link rel="stylesheet" href="style.css">
+<script>
+  try { const t = localStorage.getItem("nt-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">NEAR on the Evidence</a>
+    <nav class="links" aria-label="Sections">
+      <a href="#verdict">Verdict</a>
+      <a href="#scorecard">Scorecard</a>
+      <a href="#claims">Claims</a>
+      <a href="#model">Model</a>
+      <a href="#sources">Sources</a>
+      <a href="methodology.html">Methodology</a>
+    </nav>
+    <button class="theme" id="theme" type="button" aria-label="Toggle light or dark theme">Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>NEAR on the Evidence</h1>
+    <p class="lede">A long-term thesis for NEAR written as tests, not slogans. Each claim has evidence pulled from public
+      sources, a pre-registered threshold that would prove it wrong, and a verdict the pipeline recomputes on every run.</p>
+    <div class="fresh" id="fresh"></div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+
+  <section id="verdict"><div class="card verdict"><h2>Verdict in five lines</h2><ol id="verdict-list"></ol></div></section>
+
+  <section id="scorecard">
+    <h2>Scorecard</h2>
+    <p class="sub">Thresholds were fixed in <code>config/claims.json</code> before future data arrives. SUPPORTED = every support test holds;
+      FALSIFIED = any kill test holds; MIXED = some support tests hold.</p>
+    <div class="scoregrid" id="scoregrid"></div>
+  </section>
+
+  <section id="claims"></section>
+
+  <section id="model">
+    <h2>Scenario model: can value accrual catch up with issuance?</h2>
+    <p class="sub">New NEAR is issued to stakers every epoch. Gas fees are burned and, since Feb 2026, NEAR Intents revenue buys NEAR back.
+      Coverage = (NEAR burned + NEAR bought back) / NEAR issued. Move the sliders; the same model runs from the CLI
+      (<code>python3 -m nearthesis scenario</code>). Starting values are measured from the snapshot.</p>
+    <div class="card">
+      <div class="presets" id="presets"></div>
+      <div class="controls" id="controls"></div>
+      <div class="kpis" id="model-kpis"></div>
+      <div class="chart"><p class="cap">Coverage of issuance by burn + buyback, per year (100% = holders no longer diluted in value terms).</p>
+        <div class="box"><canvas id="c-model" role="img" aria-label="Coverage per year by scenario"></canvas></div></div>
+      <h3>Sensitivity: year-5 coverage</h3>
+      <p class="sub">Rows: Intents volume growth per year. Columns: NEAR price as a multiple of today (a higher price means each dollar of revenue buys fewer NEAR). Green = at or above 100%.</p>
+      <div class="overflow"><table class="heat" id="heat"></table></div>
+    </div>
+  </section>
+
+  <section id="sources">
+    <h2>Sources in this snapshot</h2>
+    <p class="sub">Every file in <code>data/snapshot-*/</code> stores the URL and fetch time next to the raw payload. No API keys, no payments.</p>
+    <div class="overflow card" style="padding:0"><table id="src-table"></table></div>
+    <div id="not-used"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Built during NEAR HACKATHON (Nov 2026), Investment Thesis track. Not investment advice. Data: NEAR RPC, NearBlocks, DefiLlama, CoinGecko, GitHub.
+    Rebuild: <code>python3 -m nearthesis all</code>. Read the generated <a href="THESIS.md">THESIS.md</a> or the <a href="methodology.html">methodology</a>.
+  </div>
+</footer>
+
+<script src="vendor/chart.umd.min.js"></script>
+<script src="data.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

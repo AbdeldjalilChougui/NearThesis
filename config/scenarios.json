@@ -1,0 +1,24 @@
+{
+  "_comment": "Assumptions for the issuance vs value-accrual model (nearthesis/scenario.py). Any value can be a number, \"baseline\" (the value measured from the snapshot) or {\"x_baseline\": k}. Growth rates are per year (0.5 = +50%/yr). Override from the CLI: python3 -m nearthesis scenario --set intents_volume_growth=1.0",
+  "bear": {
+    "_label": "Bear",
+    "_why": "Intents volume halves each year from here, gas fees keep shrinking, price flat.",
+    "intents_volume_growth": -0.5,
+    "gas_fee_growth": -0.2,
+    "price_growth": 0.0
+  },
+  "base": {
+    "_label": "Base (no growth)",
+    "_why": "Trailing-year Intents volume and gas fees held flat at the measured level; current buyback rate; price flat.",
+    "intents_volume_growth": 0.0,
+    "gas_fee_growth": 0.0,
+    "price_growth": 0.0
+  },
+  "bull": {
+    "_label": "Bull",
+    "_why": "Intents volume doubles each year (roughly its first-year pace), gas fees +50%/yr, price flat (higher prices make coverage HARDER: each dollar buys fewer NEAR).",
+    "intents_volume_growth": 1.0,
+    "gas_fee_growth": 0.5,
+    "price_growth": 0.0
+  }
+}

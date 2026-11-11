@@ -1,0 +1,2 @@
+# Intentionally empty: the pipeline uses only the Python 3.10+ standard library.
+# The dashboard vendors Chart.js 4.4.1 in site/vendor/ (MIT), so it needs no npm install.
