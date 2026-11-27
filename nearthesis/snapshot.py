@@ -53,16 +53,33 @@ def fetch(only: list[str] | None = None, skip: list[str] | None = None,
             print(f"ok  ({time.time() - t0:.1f}s)")
         except Exception as e:  # keep going: one dead source must not kill the run
             prev = manifest["files"].get(src.name, {})
-            manifest["files"][src.name] = {"source": src.name, "provider": src.provider,
-                                           "url": src.url, "status": "failed",
-                                           "error": str(e)[:300], "attempted_at": utc_now(),
-                                           "previous_fetch": prev.get("fetched_at")}
-            print(f"FAILED: {e}", file=sys.stderr)
+            entry = {"source": src.name, "provider": src.provider,
+                     "url": src.url, "status": "failed",
+                     "error": str(e)[:300], "attempted_at": utc_now(),
+                     "previous_fetch": prev.get("fetched_at")}
+            fallback = None if (out / f"{src.name}.json").exists() else _previous_copy(src.name, out, data_dir)
+            if fallback is not None:
+                # Reuse the last good copy so analyze still runs; it is marked stale, never hidden.
+                (out / f"{src.name}.json").write_text(fallback.read_text())
+                entry.update(status="stale", stale_from=fallback.parent.name)
+                print(f"FAILED: {e} -> using stale copy from {fallback.parent.name}", file=sys.stderr)
+            else:
+                print(f"FAILED: {e}", file=sys.stderr)
+            manifest["files"][src.name] = entry
     manifest["snapshot"] = out.name
     manifest["updated_at"] = utc_now()
     manifest["not_used"] = NOT_USED
     manifest_path.write_text(json.dumps(manifest, indent=1))
     return out
+
+
+def _previous_copy(name: str, current: Path, data_dir: Path) -> Path | None:
+    """Newest earlier snapshot that has a good copy of this source, if any."""
+    for snap in sorted(data_dir.glob("snapshot-*"), reverse=True):
+        f = snap / f"{name}.json"
+        if snap != current and f.exists():
+            return f
+    return None
 
 
 class Snapshot:
